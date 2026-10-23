@@ -14,6 +14,12 @@ public partial class MaesterdbContext : DbContext
 
     public virtual DbSet<AtestadosImg> AtestadosImgs { get; set; }
 
+    public virtual DbSet<Pessoa> Pessoas { get; set; }
+
+    public virtual DbSet<PessoaCelular> PessoaCelulares { get; set; }
+
+    public virtual DbSet<PessoaAtestado> PessoaAtestados { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AtestadosMedicos>(entity =>
@@ -29,9 +35,7 @@ public partial class MaesterdbContext : DbContext
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Afastamento_Duracao_Dias).HasColumnName("afastamento_duracao_dias");
             entity.Property(e => e.Afastamento_Inicio).HasColumnName("afastamento_inicio");
-            entity.Property(e => e.Celular)
-                .HasMaxLength(20)
-                .HasColumnName("celular");
+            entity.Property(e => e.Celular).HasColumnName("celular").HasMaxLength(20);
             entity.Property(e => e.Cid)
                 .HasMaxLength(10)
                 .HasColumnName("cid");
@@ -57,6 +61,14 @@ public partial class MaesterdbContext : DbContext
             entity.Property(e => e.Paciente)
                 .HasMaxLength(100)
                 .HasColumnName("paciente");
+            entity.Property(e => e.Integrado)
+                .HasColumnName("integrado")
+                .HasDefaultValue(false);
+            entity.HasIndex(e => e.Integrado).HasFilter("\"integrado\" = false");
+            entity.Property(e => e.Data_Integrado)
+                .HasColumnType("timestamp without time zone")
+                .HasColumnName("data_integrado");
+
         });
 
         modelBuilder.Entity<AtestadosImg>(entity =>
@@ -85,6 +97,93 @@ public partial class MaesterdbContext : DbContext
             entity.HasIndex(x => new { x.AtestadosMedicosId });
         });
 
+        modelBuilder.Entity<Pessoa>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.ToTable("pessoa");
+
+            entity.Property(e => e.Nome).HasMaxLength(150).IsRequired();
+
+            entity.Property(e => e.Cpf).HasMaxLength(11).IsRequired();
+
+            entity.Property(e => e.Matricula).HasMaxLength(20).IsRequired();
+
+            entity.Property(e => e.Datacreated)
+                .HasColumnType("timestamp without time zone");
+
+            entity.Property(e => e.Dataupdated)
+                .HasColumnType("timestamp without time zone");
+
+            entity.Property(e => e.Ativo)
+                .HasDefaultValue(true) // opcional: define que por padrão será ativo
+                .IsRequired();
+
+            entity.HasIndex(x => new { x.Nome }).IsUnique();
+            entity.HasIndex(x => new { x.Matricula }).IsUnique();
+            entity.HasIndex(x => new { x.Cpf }).IsUnique();
+
+            entity.HasData(new Pessoa { Id = 1, Nome = "Cicera Ferreira Lopes De Meneses", Cpf = "04353800974", Matricula = "123456", Datacreated = DateTime.Now });
+
+        });
+
+        modelBuilder.Entity<PessoaCelular>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Celular).HasMaxLength(20).IsRequired();
+
+            entity.HasIndex(x => x.PessoaId);
+            entity.HasIndex(x => x.Celular).IsUnique();
+            entity.HasIndex(x => new { x.PessoaId, x.Celular }).IsUnique();
+
+            entity.HasData(new PessoaCelular { Id = 1, PessoaId = 1, Celular = "5541995150599" });
+
+            entity.HasOne(pc => pc.Pessoa)
+                  .WithMany(p => p.PessoaCelulares)
+                  .HasForeignKey(pc => pc.PessoaId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<PessoaAtestado>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.PessoaId).IsRequired();
+            entity.Property(e => e.AtestadoId).IsRequired();
+
+            entity.HasIndex(x => x.PessoaId);
+            entity.HasIndex(x => x.AtestadoId);
+            entity.HasIndex(x => new { x.PessoaId, x.AtestadoId }).IsUnique();
+
+            entity.HasOne(pa => pa.Pessoa)
+                  .WithMany(p => p.PessoaAtestados)
+                  .HasForeignKey(pa => pa.PessoaId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+
+        modelBuilder.Entity<AtestadoProcesso>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.Celular)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            entity.Property(e => e.DataRecebimento)
+                .HasColumnType("timestamp without time zone")
+                .HasDefaultValueSql("now()");
+
+            entity.Property(e => e.Status)
+                .HasMaxLength(20)
+                .HasDefaultValue("pendente");
+
+            entity.Property(e => e.PessoaId);
+
+            // Índices para acelerar validações
+            entity.HasIndex(x => new { x.Celular, x.Status });
+
+        });
 
 
         OnModelCreatingPartial(modelBuilder);

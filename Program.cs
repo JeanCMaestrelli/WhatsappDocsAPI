@@ -27,6 +27,7 @@ builder.Services.AddScoped<DapperContext>();
 
 builder.Services.AddScoped<AtestadosRepository>();
 builder.Services.AddScoped<ImagensAtestadosRepository>();
+builder.Services.AddScoped<PessoaRepository>();
 
 var Allow = "Cors";
 builder.Services.AddCors(options =>

@@ -64,6 +64,60 @@ namespace WhatsappDocsAPI.Repositories
             }
         }
 
+        public async Task<ResponseDto> CriarRelacionamento(int atestadoId)
+        {
+            try
+            {
+                var atestado = await _ctx.AtestadosMedicos.FindAsync(atestadoId);
+                if (atestado == null)
+                {
+                    return new ResponseDto
+                    {
+                        IsOk = false,
+                        Error = "Atestado não encontrado"
+                    };
+                }
+
+                var pessoawhats = await _ctx.PessoaCelulares.AsNoTracking().FirstOrDefaultAsync(pa => pa.Celular == atestado.Celular);
+                if (pessoawhats == null)
+                {
+                    atestado.Status = 4;
+                    return new ResponseDto
+                    {
+                        IsOk = false,
+                        Error = "Pessoa não encontrada"
+                    };
+                }
+
+
+
+                var relacionamento = new PessoaAtestado
+                {
+                    AtestadoId = atestadoId,
+                    PessoaId = pessoawhats.PessoaId
+                };
+
+                _ctx.PessoaAtestados.Add(relacionamento);
+
+                await _ctx.SaveChangesAsync();
+
+                return new ResponseDto
+                {
+                    IsOk = true
+                };
+            }
+            catch (Exception ex)
+            {
+                return new ResponseDto
+                {
+                    IsOk = false,
+                    Error = ex.Message
+                };
+            }
+        }
+
+
+
         //public async Task<Fornecedores?> GetByIdAsync(int tenantId, int id)
         //{
         //    return await _ctx.Fornecedores.AsNoTracking()

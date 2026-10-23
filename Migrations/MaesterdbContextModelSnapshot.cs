@@ -22,6 +22,47 @@ namespace WhatsappDocsAPI.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("WhatsappDocsAPI.Models.AtestadoProcesso", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Celular")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("celular");
+
+                    b.Property<DateTime?>("DataRecebimento")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("datarecebimento")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int?>("PessoaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pessoaid");
+
+                    b.Property<string>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("pendente")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_atestadoprocesso");
+
+                    b.HasIndex("Celular", "Status")
+                        .HasDatabaseName("ix_atestadoprocesso_celular_status");
+
+                    b.ToTable("atestadoprocesso");
+                });
+
             modelBuilder.Entity("WhatsappDocsAPI.Models.AtestadosImg", b =>
                 {
                     b.Property<int>("Id")
@@ -84,7 +125,6 @@ namespace WhatsappDocsAPI.Migrations
                         .HasColumnName("afastamento_inicio");
 
                     b.Property<string>("Celular")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("celular");
@@ -109,6 +149,16 @@ namespace WhatsappDocsAPI.Migrations
                     b.Property<DateTime>("Data_Emissao")
                         .HasColumnType("timestamp without time zone")
                         .HasColumnName("data_emissao");
+
+                    b.Property<DateTime?>("Data_Integrado")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("data_integrado");
+
+                    b.Property<bool>("Integrado")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("integrado");
 
                     b.Property<string>("Local")
                         .HasMaxLength(150)
@@ -143,11 +193,162 @@ namespace WhatsappDocsAPI.Migrations
                     b.HasIndex("Celular")
                         .HasDatabaseName("ix_atestadosmedicos_celular");
 
+                    b.HasIndex("Integrado")
+                        .HasDatabaseName("ix_atestadosmedicos_integrado")
+                        .HasFilter("\"integrado\" = false");
+
                     b.HasIndex(new[] { "Paciente", "Data_Emissao", "Cid", "Profissional" }, "atestados_medicos_paciente_data_emissao_cid_medico_nome_key")
                         .IsUnique()
                         .HasDatabaseName("atestados_medicos_paciente_data_emissao_cid_medico_nome_key");
 
                     b.ToTable("atestadosmedicos", (string)null);
+                });
+
+            modelBuilder.Entity("WhatsappDocsAPI.Models.Pessoa", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool?>("Ativo")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("ativo");
+
+                    b.Property<string>("Cpf")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("character varying(11)")
+                        .HasColumnName("cpf");
+
+                    b.Property<DateTime?>("Datacreated")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("datacreated");
+
+                    b.Property<DateTime?>("Dataupdated")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("dataupdated");
+
+                    b.Property<string>("Matricula")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("matricula");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("nome");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pessoa");
+
+                    b.HasIndex("Cpf")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pessoa_cpf");
+
+                    b.HasIndex("Matricula")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pessoa_matricula");
+
+                    b.HasIndex("Nome")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pessoa_nome");
+
+                    b.ToTable("pessoa", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Cpf = "04353800974",
+                            Datacreated = new DateTime(2026, 10, 22, 21, 1, 45, 22, DateTimeKind.Local).AddTicks(6095),
+                            Matricula = "123456",
+                            Nome = "Cicera Ferreira Lopes De Meneses"
+                        });
+                });
+
+            modelBuilder.Entity("WhatsappDocsAPI.Models.PessoaAtestado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AtestadoId")
+                        .HasColumnType("integer")
+                        .HasColumnName("atestadoid");
+
+                    b.Property<int>("PessoaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pessoaid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pessoaatestados");
+
+                    b.HasIndex("AtestadoId")
+                        .HasDatabaseName("ix_pessoaatestados_atestadoid");
+
+                    b.HasIndex("PessoaId")
+                        .HasDatabaseName("ix_pessoaatestados_pessoaid");
+
+                    b.HasIndex("PessoaId", "AtestadoId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pessoaatestados_pessoaid_atestadoid");
+
+                    b.ToTable("pessoaatestados");
+                });
+
+            modelBuilder.Entity("WhatsappDocsAPI.Models.PessoaCelular", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Celular")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("celular");
+
+                    b.Property<int>("PessoaId")
+                        .HasColumnType("integer")
+                        .HasColumnName("pessoaid");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pessoacelulares");
+
+                    b.HasIndex("Celular")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pessoacelulares_celular");
+
+                    b.HasIndex("PessoaId")
+                        .HasDatabaseName("ix_pessoacelulares_pessoaid");
+
+                    b.HasIndex("PessoaId", "Celular")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pessoacelulares_pessoaid_celular");
+
+                    b.ToTable("pessoacelulares");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Celular = "5541995150599",
+                            PessoaId = 1
+                        });
                 });
 
             modelBuilder.Entity("WhatsappDocsAPI.Models.AtestadosImg", b =>
@@ -157,6 +358,35 @@ namespace WhatsappDocsAPI.Migrations
                         .HasForeignKey("AtestadosMedicosId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WhatsappDocsAPI.Models.PessoaAtestado", b =>
+                {
+                    b.HasOne("WhatsappDocsAPI.Models.Pessoa", "Pessoa")
+                        .WithMany("PessoaAtestados")
+                        .HasForeignKey("PessoaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pessoa");
+                });
+
+            modelBuilder.Entity("WhatsappDocsAPI.Models.PessoaCelular", b =>
+                {
+                    b.HasOne("WhatsappDocsAPI.Models.Pessoa", "Pessoa")
+                        .WithMany("PessoaCelulares")
+                        .HasForeignKey("PessoaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pessoa");
+                });
+
+            modelBuilder.Entity("WhatsappDocsAPI.Models.Pessoa", b =>
+                {
+                    b.Navigation("PessoaAtestados");
+
+                    b.Navigation("PessoaCelulares");
                 });
 #pragma warning restore 612, 618
         }

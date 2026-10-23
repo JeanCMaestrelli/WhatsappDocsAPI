@@ -27,8 +27,12 @@ public partial class AtestadosMedicos
 
     public DateTime Criado_em { get; set; }
 
-    public string Celular { get; set; } = null!;
+    public string? Celular { get; set; }
 
     public int Status { get; set; } = 0; //1- Completo 2- Incompleto 3- Ilegível
+
+    public bool Integrado { get; set; } = false;
+
+    public DateTime? Data_Integrado { get; set; }
 
 }

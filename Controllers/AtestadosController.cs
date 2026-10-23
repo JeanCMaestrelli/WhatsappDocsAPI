@@ -34,6 +34,17 @@ namespace WhatsappDocsAPI.Controllers
             return Ok(response.Data);
         }
 
+        [HttpPost("relation/{atestadoId}")]
+        public async Task<IActionResult> CriarRelacionamento(int atestadoId)
+        {
+            var response = await _atestadosRepository.CriarRelacionamento(atestadoId);
+
+            if (!response.IsOk)
+                return BadRequest(response);
+
+            return Ok(response);
+        }
+
         //// GET api/<AtestadosController>/5
         //[HttpGet("{id}")]
         //public string Get(int id)
